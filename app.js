@@ -68,9 +68,9 @@
     var examBtn = el("button", "nav-item exam-item" + (currentView === "exam" ? " active" : ""));
     examBtn.type = "button";
     examBtn.appendChild(el("span", "nav-num exam-num", "★"));
-    var et = el("span", "nav-title");
+    var et = el("span", "nav-title exam-title");
     et.appendChild(el("strong", null, "Экзамен"));
-    et.appendChild(document.createTextNode("50 вопросов · 40 минут"));
+    et.appendChild(el("span", null, "50 вопросов · 40 минут"));
     examBtn.appendChild(et);
     examBtn.addEventListener("click", function () { location.hash = "#/exam"; });
     nav.appendChild(examBtn);
@@ -82,24 +82,21 @@
 
     groups.forEach(function (g) {
       nav.appendChild(el("div", "nav-group-label", g.label));
-
       for (var n = g.from; n <= g.to; n++) {
         var mod = byNum[n];
         if (!mod) continue;
-        var btn = el("button", "nav-item" + (state.module && state.module.n === n && currentView === "module" ? " active" : ""));
+        var active = state.module && state.module.n === n && currentView !== "exam";
+        var btn = el("button", "nav-item" + (active ? " active" : ""));
         btn.type = "button";
         btn.appendChild(el("span", "nav-num", String(n)));
         btn.appendChild(el("span", "nav-title", "M" + n + " · " + mod.title));
-
         var best = bestOf(n);
         if (best !== null && mod.questions.length > 0) {
           btn.appendChild(el("span", "nav-score", best + "%"));
         }
-
         (function (num) {
           btn.addEventListener("click", function () { location.hash = "#/m/" + num; });
         })(n);
-
         nav.appendChild(btn);
       }
     });
@@ -130,7 +127,7 @@
     var h1 = el("h1");
     h1.appendChild(document.createTextNode("Подготовка к ендтерму"));
     var sub = el("small");
-    sub.textContent = "27 лекций: краткие тезисы, разбор по-русски, полный текст лекции и тест.";
+    sub.textContent = "27 лекций: разбор по-русски, полный текст лекции и тест.";
     h1.appendChild(sub);
     main.appendChild(h1);
 
@@ -162,26 +159,35 @@
     main.appendChild(grid);
   }
 
-  /* ---------- module view ---------- */
+  /* ---------- module (theory) ---------- */
 
   function renderModule(main, mod) {
     clear(main);
     currentView = "module";
     state.module = mod;
-    state.quiz = { i: 0, answers: [], started: false, selected: null };
+    state.quiz = null;
     if (state.timer) { clearInterval(state.timer); state.timer = null; }
     buildNav();
     window.scrollTo(0, 0);
 
     main.appendChild(el("div", "hero-tag", (mod.n <= 13 ? "Мидтерм" : "Ендтерм") + " · модуль " + mod.n));
+    main.appendChild(el("h1", null, "M" + mod.n + " · " + mod.title));
 
-    var h1 = el("h1", null, "M" + mod.n + " · " + mod.title);
-    main.appendChild(h1);
+    /* russian explanation - first */
+    if (mod.ru) {
+      var ruCard = el("div", "card ru-card");
+      var ruHead = el("div", "ru-head");
+      ruHead.appendChild(el("span", "ru-flag", "RU"));
+      ruHead.appendChild(el("span", "ru-title", "Объяснение по-русски"));
+      ruCard.appendChild(ruHead);
+      ruCard.appendChild(el("p", "ru-text", mod.ru));
+      main.appendChild(ruCard);
+    }
 
     /* summary facts */
     var head = el("div", "section-head");
-    head.appendChild(el("h2", null, "Кратко"));
-    head.appendChild(el("span", null, mod.facts.length + " тезисов"));
+    head.appendChild(el("h2", null, "Тезисы из лекции"));
+    head.appendChild(el("span", null, mod.facts.length + " шт."));
     main.appendChild(head);
 
     var card = el("div", "card");
@@ -204,22 +210,6 @@
     }
     main.appendChild(card);
 
-    /* russian explanation */
-    if (mod.ru) {
-      var rh = el("div", "section-head");
-      rh.appendChild(el("h2", null, "По-русски"));
-      rh.appendChild(el("span", null, "как понимать и что спрашивают"));
-      main.appendChild(rh);
-
-      var ruCard = el("div", "card ru-card");
-      var ruHead = el("div", "ru-head");
-      ruHead.appendChild(el("span", "ru-flag", "RU"));
-      ruHead.appendChild(el("span", "ru-title", "Разбор модуля"));
-      ruCard.appendChild(ruHead);
-      ruCard.appendChild(el("p", "ru-text", mod.ru));
-      main.appendChild(ruCard);
-    }
-
     /* full lecture text */
     if (mod.slides && mod.slides.length) {
       var sh = el("div", "section-head");
@@ -228,25 +218,28 @@
       main.appendChild(sh);
 
       var det = el("details", "card full-card");
-      var sum = el("summary", "full-summary", "Открыть конспект всех слайдов (дословно)");
-      det.appendChild(sum);
+      det.appendChild(el("summary", "full-summary", "Открыть конспект всех слайдов (дословно)"));
       var body = el("div", "fulltext");
-      var text = mod.slides.map(function (s) { return "— Слайд " + s.n + " —\n" + s.t; }).join("\n\n");
-      body.textContent = text;
+      body.textContent = mod.slides.map(function (s) { return "— Слайд " + s.n + " —\n" + s.t; }).join("\n\n");
       det.appendChild(body);
       main.appendChild(det);
     }
 
-    /* quiz */
+    /* test call-to-action (separate screen) */
     var qHead = el("div", "section-head");
     qHead.appendChild(el("h2", null, "Тест"));
-    qHead.appendChild(el("span", null, mod.questions.length ? mod.questions.length + " вопросов" : "вопросов пока нет"));
+    qHead.appendChild(el("span", null, mod.questions.length + " вопросов"));
     main.appendChild(qHead);
 
-    var shell = el("div", "card quiz-shell");
-    shell.id = "quiz-shell";
-    main.appendChild(shell);
-    renderQuizIntro(shell, mod);
+    var testCard = el("div", "card test-cta");
+    testCard.appendChild(el("p", "q-text", "Вопросы по модулю — на отдельном экране, без подсказок и без текста лекции."));
+    var actions = el("div", "quiz-actions");
+    var go = el("button", "primary-btn", "Пройти тест · " + mod.questions.length + " вопросов");
+    go.type = "button";
+    go.addEventListener("click", function () { location.hash = "#/m/" + mod.n + "/test"; });
+    actions.appendChild(go);
+    testCard.appendChild(actions);
+    main.appendChild(testCard);
 
     /* prev / next */
     var navRow = el("div", "module-nav");
@@ -265,30 +258,37 @@
     main.appendChild(navRow);
   }
 
-  /* ---------- quiz ---------- */
+  /* ---------- module test screen ---------- */
 
-  function renderQuizIntro(shell, mod) {
-    clear(shell);
+  function renderModuleTest(main, mod) {
+    clear(main);
+    currentView = "test";
+    state.module = mod;
+    state.quiz = { i: 0, answers: [], started: true, selected: null };
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
+    buildNav();
+    window.scrollTo(0, 0);
+
+    var top = el("div", "test-head");
+    var back = el("button", "ghost-link", "← К теории");
+    back.type = "button";
+    back.addEventListener("click", function () { location.hash = "#/m/" + mod.n; });
+    top.appendChild(back);
+    top.appendChild(el("span", "test-head-title", "Модуль " + mod.n + " · " + mod.title));
+    main.appendChild(top);
+
     if (!mod.questions.length) {
-      shell.appendChild(el("div", "quiz-empty", "Для этого модуля тест ещё не готов."));
+      main.appendChild(el("div", "card quiz-empty", "Для этого модуля тест ещё не готов."));
       return;
     }
-    var box = el("div", "q-card");
-    box.appendChild(el("p", "q-text", "Прочитал теорию? Проверь себя: " + mod.questions.length + " вопросов, сразу с пояснениями."));
-    var actions = el("div", "quiz-actions");
-    var btn = el("button", "primary-btn", "Начать тест");
-    btn.type = "button";
-    btn.addEventListener("click", function () {
-      state.quiz.started = true;
-      state.quiz.i = 0;
-      state.quiz.answers = [];
-      state.quiz.selected = null;
-      renderQuestion(shell, mod);
-    });
-    actions.appendChild(btn);
-    box.appendChild(actions);
-    shell.appendChild(box);
+
+    var shell = el("div", "card quiz-shell");
+    shell.id = "quiz-shell";
+    main.appendChild(shell);
+    renderQuestion(shell, mod);
   }
+
+  /* ---------- quiz ---------- */
 
   function renderQuestion(shell, mod) {
     clear(shell);
@@ -375,13 +375,31 @@
       state.quiz = { i: 0, answers: [], started: true, selected: null };
       renderQuestion(shell, mod);
     });
-    var toFacts = el("button", "secondary-btn", "К теории");
-    toFacts.type = "button";
-    toFacts.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+    var toTheory = el("button", "secondary-btn", "К теории");
+    toTheory.type = "button";
+    toTheory.addEventListener("click", function () { location.hash = "#/m/" + mod.n; });
     actions.appendChild(retry);
-    actions.appendChild(toFacts);
+    actions.appendChild(toTheory);
     box.appendChild(actions);
     shell.appendChild(box);
+
+    /* list of mistakes */
+    if (correct < total) {
+      var mistakes = el("div", "mistakes");
+      mistakes.appendChild(el("div", "section-head", ""));
+      mod.questions.forEach(function (q, i) {
+        if (state.quiz.answers[i] === q.a) return;
+        var c = el("div", "card review-card");
+        c.appendChild(el("div", "review-mod", "Вопрос " + (i + 1)));
+        c.appendChild(el("p", "q-text", q.q));
+        var mine = state.quiz.answers[i];
+        c.appendChild(el("div", "review-line bad", "Твой ответ: " + (mine === null || mine === undefined ? "нет ответа" : "ABCD"[mine] + ") " + q.o[mine])));
+        c.appendChild(el("div", "review-line good", "Правильно: " + "ABCD"[q.a] + ") " + q.o[q.a]));
+        c.appendChild(el("div", "explain", q.e));
+        mistakes.appendChild(c);
+      });
+      shell.appendChild(mistakes);
+    }
   }
 
   /* ---------- exam ---------- */
@@ -391,6 +409,7 @@
     currentView = "exam";
     state.module = null;
     state.exam = null;
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
     buildNav();
     window.scrollTo(0, 0);
 
@@ -449,10 +468,9 @@
     var q = item.q;
 
     var bar = el("div", "exam-top");
-    var left = el("div", "exam-progress", "Вопрос " + (ex.i + 1) + " из " + ex.questions.length + " · модуль " + item.m);
+    bar.appendChild(el("div", "exam-progress", "Вопрос " + (ex.i + 1) + " из " + ex.questions.length + " · модуль " + item.m));
     var timer = el("div", "exam-timer", formatTime(ex.left));
     timer.id = "exam-timer";
-    bar.appendChild(left);
     bar.appendChild(timer);
     main.appendChild(bar);
 
@@ -499,13 +517,10 @@
     clear(main);
 
     var correct = 0;
-    ex.questions.forEach(function (item, i) {
-      if (ex.answers[i] === item.q.a) correct++;
-    });
+    ex.questions.forEach(function (item, i) { if (ex.answers[i] === item.q.a) correct++; });
     var pct = Math.round((correct / ex.questions.length) * 100);
 
-    var head = el("div", "hero-tag", "Результат экзамена");
-    main.appendChild(head);
+    main.appendChild(el("div", "hero-tag", "Результат экзамена"));
     var big = el("div", "big " + (pct >= 80 ? "ok" : pct >= 70 ? "mid" : "bad"), pct + "%");
     big.style.fontSize = "56px";
     big.style.textAlign = "center";
@@ -548,7 +563,7 @@
 
     wrong.forEach(function (w, idx) {
       var c = el("div", "card review-card");
-      c.appendChild(el("div", "review-mod", "Модуль " + w.item.m + " · вопрос " + (idx + 1)));
+      c.appendChild(el("div", "review-mod", "Модуль " + w.item.m + " · ошибка " + (idx + 1)));
       c.appendChild(el("p", "q-text", w.item.q.q));
       var mine = w.mine === null ? "нет ответа" : "ABCD"[w.mine] + ") " + w.item.q.o[w.mine];
       c.appendChild(el("div", "review-line bad", "Твой ответ: " + mine));
@@ -563,23 +578,16 @@
   function route() {
     var main = document.getElementById("main");
     var hash = location.hash || "#/home";
-    var m = hash.match(/^#\/m\/(\d+)(\/quiz)?$/);
+    var m = hash.match(/^#\/m\/(\d+)(\/test|\/quiz)?$/);
 
     if (state.timer) { clearInterval(state.timer); state.timer = null; }
 
-    if (hash === "#/exam") {
-      renderExam(main);
-      return;
-    }
+    if (hash === "#/exam") { renderExam(main); return; }
+
     if (m && byNum[parseInt(m[1], 10)]) {
       var mod = byNum[parseInt(m[1], 10)];
-      renderModule(main, mod);
-      if (m[2] && mod.questions.length) {
-        state.quiz.started = true;
-        state.quiz.i = 0;
-        state.quiz.answers = [];
-        renderQuestion(document.getElementById("quiz-shell"), mod);
-      }
+      if (m[2]) { renderModuleTest(main, mod); }
+      else { renderModule(main, mod); }
       return;
     }
     renderHome(main);
@@ -610,9 +618,8 @@
       }
       return;
     }
-    if (!state.module || !state.quiz || !state.quiz.started) return;
-    var q = state.module.questions[state.quiz.i];
-    if (!q || state.quiz.selected !== null) return;
+    if (currentView !== "test" || !state.module || !state.quiz) return;
+    if (state.quiz.selected !== null) return;
     var k = e.key.toUpperCase();
     var i2 = "ABCD".indexOf(k);
     if (i2 === -1 && "1234".indexOf(k) !== -1) i2 = parseInt(k, 10) - 1;
