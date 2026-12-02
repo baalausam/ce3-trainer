@@ -11,8 +11,8 @@
 
   function halfOf(n) { return n <= 13 ? "mid" : "end"; }
   var HALVES = {
-    mid: { title: "Мидтерм", sub: "модули 1–13", from: 1, to: 13 },
-    end: { title: "Ендтерм", sub: "модули 14–27", from: 14, to: 27 }
+    mid: { title: "Мидтерм", sub: "1–13 модуль", from: 1, to: 13 },
+    end: { title: "Ендтерм", sub: "14–27 модуль", from: 14, to: 27 }
   };
 
   var ALL = { mid: [], end: [] };
@@ -20,13 +20,7 @@
     m.questions.forEach(function (q) { ALL[halfOf(m.n)].push({ m: m.n, q: q }); });
   });
 
-  var state = {
-    module: null,
-    test: null,
-    view: "home",
-    half: null,
-    timer: null
-  };
+  var state = { module: null, test: null, view: "home", half: null, timer: null };
 
   /* ---------- storage ---------- */
 
@@ -93,8 +87,8 @@
       btn.type = "button";
       btn.appendChild(el("span", "nav-num exam-num", key === "mid" ? "M" : "E"));
       var t = el("span", "nav-title exam-title");
-      t.appendChild(el("strong", null, "Экзамен · " + h.title));
-      t.appendChild(el("span", null, "50 вопросов · 40 минут"));
+      t.appendChild(el("strong", null, "Емтихан · " + h.title));
+      t.appendChild(el("span", null, "50 сұрақ · 40 минут"));
       btn.appendChild(t);
       btn.addEventListener("click", function () { location.hash = "#/exam/" + key; });
       nav.appendChild(btn);
@@ -138,9 +132,9 @@
 
     main.appendChild(el("div", "hero-tag", "Cybersecurity Essentials 3.0"));
     var h1 = el("h1");
-    h1.appendChild(document.createTextNode("Что готовим?"));
+    h1.appendChild(document.createTextNode("Нені дайындаймыз?"));
     var sub = el("small");
-    sub.textContent = "Выбери половину курса: мидтерм или ендтерм.";
+    sub.textContent = "Курстың жартысын таңда: мидтерм немесе ендтерм.";
     h1.appendChild(sub);
     main.appendChild(h1);
 
@@ -153,13 +147,13 @@
       var card = el("div", "choice-card " + key);
       card.appendChild(el("div", "choice-kicker", h.title));
       card.appendChild(el("div", "choice-title", h.sub));
-      card.appendChild(el("p", "choice-desc", mods.length + " лекций · " + qCount + " вопросов в банке"));
+      card.appendChild(el("p", "choice-desc", mods.length + " дәріс · " + qCount + " сұрақ қорында"));
 
       var actions = el("div", "choice-actions");
-      var open = el("button", "primary-btn", "Открыть лекции");
+      var open = el("button", "primary-btn", "Дәрістерді ашу");
       open.type = "button";
       open.addEventListener("click", function () { location.hash = "#/" + key; });
-      var exam = el("button", "secondary-btn", "Экзамен · 50");
+      var exam = el("button", "secondary-btn", "Емтихан · 50");
       exam.type = "button";
       exam.addEventListener("click", function () { location.hash = "#/exam/" + key; });
       actions.appendChild(open);
@@ -187,34 +181,35 @@
     var h1 = el("h1");
     h1.appendChild(document.createTextNode(h.title));
     var sub = el("small");
-    sub.textContent = "Выбери лекцию: объяснение по-русски, тезисы с переводом и тест.";
+    sub.textContent = "Дәрісті таңда: қазақша түсіндірме, аудармасымен тезистер және тест.";
     h1.appendChild(sub);
     main.appendChild(h1);
 
     var cta = el("div", "home-cta");
-    var examBtn = el("button", "primary-btn", "Экзамен · 50 случайных вопросов");
+    var examBtn = el("button", "primary-btn", "Емтихан · 50 кездейсоқ сұрақ");
     examBtn.type = "button";
     examBtn.addEventListener("click", function () { location.hash = "#/exam/" + key; });
     cta.appendChild(examBtn);
     main.appendChild(cta);
 
     var head = el("div", "section-head");
-    head.appendChild(el("h2", null, "Лекции"));
-    head.appendChild(el("span", null, MODULES.filter(function (m) { return m.n >= h.from && m.n <= h.to; }).length + " шт."));
+    head.appendChild(el("h2", null, "Дәрістер"));
+    var count = MODULES.filter(function (m) { return m.n >= h.from && m.n <= h.to; }).length;
+    head.appendChild(el("span", null, count + " дана"));
     main.appendChild(head);
 
     var grid = el("div", "home-grid");
     MODULES.forEach(function (m) {
       if (m.n < h.from || m.n > h.to) return;
       var card = el("div", "home-card");
-      card.appendChild(el("div", "num", "Модуль " + m.n));
+      card.appendChild(el("div", "num", m.n + "-модуль"));
       card.appendChild(el("div", "t", m.title));
       var meta = el("div", "meta");
-      meta.appendChild(el("span", null, m.facts.length + " тезисов"));
-      meta.appendChild(el("span", null, m.questions.length + " вопросов"));
+      meta.appendChild(el("span", null, m.facts.length + " тезис"));
+      meta.appendChild(el("span", null, m.questions.length + " сұрақ"));
       card.appendChild(meta);
       var best = bestOf(m.n);
-      if (best !== null) card.appendChild(el("div", "card-best", "лучший результат: " + best + "%"));
+      if (best !== null) card.appendChild(el("div", "card-best", "үздік нәтиже: " + best + "%"));
       card.addEventListener("click", function () { location.hash = "#/m/" + m.n; });
       grid.appendChild(card);
     });
@@ -232,22 +227,22 @@
     buildNav();
     window.scrollTo(0, 0);
 
-    main.appendChild(el("div", "hero-tag", (mod.n <= 13 ? "Мидтерм" : "Ендтерм") + " · модуль " + mod.n));
+    main.appendChild(el("div", "hero-tag", (mod.n <= 13 ? "Мидтерм" : "Ендтерм") + " · " + mod.n + "-модуль"));
     main.appendChild(el("h1", null, "M" + mod.n + " · " + mod.title));
 
-    if (mod.ru) {
-      var ruCard = el("div", "card ru-card");
-      var ruHead = el("div", "ru-head");
-      ruHead.appendChild(el("span", "ru-flag", "RU"));
-      ruHead.appendChild(el("span", "ru-title", "Объяснение по-русски"));
-      ruCard.appendChild(ruHead);
-      ruCard.appendChild(el("p", "ru-text", mod.ru));
-      main.appendChild(ruCard);
+    if (mod.text) {
+      var kkCard = el("div", "card ru-card");
+      var kkHead = el("div", "ru-head");
+      kkHead.appendChild(el("span", "ru-flag", "KZ"));
+      kkHead.appendChild(el("span", "ru-title", "Қазақша түсіндірме"));
+      kkCard.appendChild(kkHead);
+      kkCard.appendChild(el("p", "ru-text", mod.text));
+      main.appendChild(kkCard);
     }
 
     var head = el("div", "section-head");
-    head.appendChild(el("h2", null, "Тезисы и перевод"));
-    head.appendChild(el("span", null, mod.facts.length + " шт."));
+    head.appendChild(el("h2", null, "Тезистер және аударма"));
+    head.appendChild(el("span", null, mod.facts.length + " тезис"));
     main.appendChild(head);
 
     var card = el("div", "card");
@@ -255,18 +250,18 @@
     mod.facts.forEach(function (f) {
       var row = el("div", "fact-row");
       row.appendChild(el("div", "fact-en", f.en));
-      row.appendChild(el("div", "fact-ru", f.ru || "—"));
+      row.appendChild(el("div", "fact-ru", f.kk || "—"));
       facts.appendChild(row);
     });
 
     if (mod.facts.length > 10) {
       facts.classList.add("collapsed");
-      var more = el("button", "more-btn", "Показать все " + mod.facts.length + " тезисов");
+      var more = el("button", "more-btn", "Барлық " + mod.facts.length + " тезисті көрсету");
       more.type = "button";
       more.addEventListener("click", function () {
         facts.classList.toggle("collapsed");
         more.textContent = facts.classList.contains("collapsed")
-          ? "Показать все " + mod.facts.length + " тезисов" : "Свернуть";
+          ? "Барлық " + mod.facts.length + " тезисті көрсету" : "Жаю";
       });
       card.appendChild(facts);
       card.appendChild(more);
@@ -277,12 +272,12 @@
 
     if (mod.slides && mod.slides.length) {
       var sh = el("div", "section-head");
-      sh.appendChild(el("h2", null, "Полный текст лекции"));
-      sh.appendChild(el("span", null, mod.slides.length + " слайдов"));
+      sh.appendChild(el("h2", null, "Дәрістің толық мәтіні"));
+      sh.appendChild(el("span", null, mod.slides.length + " слайд"));
       main.appendChild(sh);
 
       var det = el("details", "card full-card");
-      det.appendChild(el("summary", "full-summary", "Открыть конспект всех слайдов (дословно)"));
+      det.appendChild(el("summary", "full-summary", "Барлық слайдтардың конспектісін ашу (сөзбе-сөз)"));
       var body = el("div", "fulltext");
       body.textContent = mod.slides.map(function (s) { return "— Слайд " + s.n + " —\n" + s.t; }).join("\n\n");
       det.appendChild(body);
@@ -291,13 +286,13 @@
 
     var qHead = el("div", "section-head");
     qHead.appendChild(el("h2", null, "Тест"));
-    qHead.appendChild(el("span", null, mod.questions.length + " вопросов"));
+    qHead.appendChild(el("span", null, mod.questions.length + " сұрақ"));
     main.appendChild(qHead);
 
     var testCard = el("div", "card test-cta");
-    testCard.appendChild(el("p", "q-text", "Вопросы на отдельном экране: отвечаешь — сразу видишь верно/неверно и пояснение."));
+    testCard.appendChild(el("p", "q-text", "Сұрақтар бөлек экранда: жауап берсең — дұрыс/бұрыс және түсіндірме бірден көрінеді."));
     var actions = el("div", "quiz-actions");
-    var go = el("button", "primary-btn", "Пройти тест · " + mod.questions.length);
+    var go = el("button", "primary-btn", "Тестті бастау · " + mod.questions.length);
     go.type = "button";
     go.addEventListener("click", function () { location.hash = "#/m/" + mod.n + "/test"; });
     actions.appendChild(go);
@@ -320,7 +315,7 @@
     main.appendChild(navRow);
   }
 
-  /* ---------- test runner (module test + exam) ---------- */
+  /* ---------- test runner ---------- */
 
   function startTest(main, opts) {
     state.view = opts.kind;
@@ -362,7 +357,7 @@
     var instant = t.kind === "module";
 
     var top = el("div", "exam-top");
-    var back = el("button", "ghost-link", "← " + (t.kind === "exam" ? "Выйти" : "К теории"));
+    var back = el("button", "ghost-link", "← " + (t.kind === "exam" ? "Шығу" : "Теорияға"));
     back.type = "button";
     back.addEventListener("click", function () { location.hash = t.backHash; });
     top.appendChild(back);
@@ -372,7 +367,7 @@
       timer.id = "test-timer";
       right.appendChild(timer);
     }
-    right.appendChild(el("span", "exam-progress", "Вопрос " + (t.i + 1) + " / " + total));
+    right.appendChild(el("span", "exam-progress", "Сұрақ " + (t.i + 1) + " / " + total));
     top.appendChild(right);
     main.appendChild(top);
 
@@ -412,14 +407,14 @@
 
     if (answered && instant) {
       var ex = el("div", "explain");
-      ex.appendChild(el("b", null, t.selected === q.a ? "Верно. " : "Правильный ответ: " + "ABCD"[q.a] + ". "));
+      ex.appendChild(el("b", null, t.selected === q.a ? "Дұрыс. " : "Дұрыс жауап: " + "ABCD"[q.a] + ". "));
       if (q.e) ex.appendChild(document.createTextNode(q.e));
       card.appendChild(ex);
     }
 
     if (answered) {
       var actions = el("div", "quiz-actions");
-      var next = el("button", "primary-btn", t.i === total - 1 ? "Результат" : "Далее");
+      var next = el("button", "primary-btn", t.i === total - 1 ? "Нәтиже" : "Келесі");
       next.type = "button";
       next.addEventListener("click", function () {
         if (t.i === total - 1) { finishTest(main); }
@@ -427,15 +422,13 @@
       });
       actions.appendChild(next);
       card.appendChild(actions);
+      main.appendChild(card);
     } else {
       main.appendChild(card);
       main.appendChild(el("div", "test-hint", instant
-        ? "Выбери вариант — сразу увидишь, верно ли, и пояснение."
-        : "Выбери вариант. Правильные ответы появятся только после завершения экзамена."));
-      return;
+        ? "Нұсқаны таңда — дұрыс па, соны және түсіндірмені бірден көресің."
+        : "Нұсқаны таңда. Дұрыс жауаптар емтихан біткен соң ғана көрінеді."));
     }
-
-    main.appendChild(card);
   }
 
   function finishTest(main) {
@@ -451,7 +444,7 @@
 
     if (t.kind === "module") saveBest(t.moduleNum, pct);
 
-    main.appendChild(el("div", "hero-tag", t.kind === "exam" ? "Результат экзамена" : "Результат теста"));
+    main.appendChild(el("div", "hero-tag", t.kind === "exam" ? "Емтихан нәтижесі" : "Тест нәтижесі"));
 
     var big = el("div", "big " + (pct >= 80 ? "ok" : pct >= PASS ? "mid" : "bad"), pct + "%");
     big.style.fontSize = "56px";
@@ -459,8 +452,7 @@
     big.style.margin = "10px 0 4px";
     main.appendChild(big);
 
-    var note = el("p", null, "Правильно " + correct + " из " + total +
-      (t.left !== null ? " · осталось " + formatTime(t.left) : ""));
+    var note = el("p", null, "Дұрыс: " + correct + " / " + total + (t.left !== null ? " · қалды " + formatTime(t.left) : ""));
     note.style.textAlign = "center";
     note.style.color = "var(--muted)";
     main.appendChild(note);
@@ -468,13 +460,13 @@
     var actions = el("div", "result-actions");
     actions.style.margin = "18px 0 28px";
 
-    var again = el("button", "primary-btn", "Ещё раз");
+    var again = el("button", "primary-btn", "Тағы да");
     again.type = "button";
     again.addEventListener("click", function () {
       if (t.kind === "exam") { startTest(main, examOptions(t.half)); }
       else { startTest(main, moduleTestOptions(t.moduleNum)); }
     });
-    var back = el("button", "secondary-btn", t.kind === "exam" ? "К лекциям" : "К теории");
+    var back = el("button", "secondary-btn", t.kind === "exam" ? "Дәрістерге" : "Теорияға");
     back.type = "button";
     back.addEventListener("click", function () { location.hash = t.backHash; });
     actions.appendChild(again);
@@ -485,24 +477,24 @@
     t.items.forEach(function (item, i) { if (t.answers[i] !== item.q.a) wrong.push({ item: item, mine: t.answers[i] }); });
 
     var h2 = el("div", "section-head");
-    h2.appendChild(el("h2", null, "Разбор ошибок"));
-    h2.appendChild(el("span", null, wrong.length + " шт."));
+    h2.appendChild(el("h2", null, "Қателерді талдау"));
+    h2.appendChild(el("span", null, wrong.length + " дана"));
     main.appendChild(h2);
 
     if (!wrong.length) {
       var perfect = el("div", "card q-card");
-      perfect.appendChild(el("p", "q-text", "Ошибок нет."));
+      perfect.appendChild(el("p", "q-text", "Қате жоқ."));
       main.appendChild(perfect);
       return;
     }
 
     wrong.forEach(function (w, idx) {
       var c = el("div", "card review-card");
-      c.appendChild(el("div", "review-mod", "Модуль " + w.item.m + " · ошибка " + (idx + 1)));
+      c.appendChild(el("div", "review-mod", w.item.m + "-модуль · " + (idx + 1) + "-қате"));
       c.appendChild(el("p", "q-text", w.item.q.q));
-      var mine = w.mine === null ? "нет ответа" : "ABCD"[w.mine] + ") " + w.item.q.o[w.mine];
-      c.appendChild(el("div", "review-line bad", "Твой ответ: " + mine));
-      c.appendChild(el("div", "review-line good", "Правильно: " + "ABCD"[w.item.q.a] + ") " + w.item.q.o[w.item.q.a]));
+      var mine = w.mine === null ? "жауап жоқ" : "ABCD"[w.mine] + ") " + w.item.q.o[w.mine];
+      c.appendChild(el("div", "review-line bad", "Сенің жауабың: " + mine));
+      c.appendChild(el("div", "review-line good", "Дұрыс: " + "ABCD"[w.item.q.a] + ") " + w.item.q.o[w.item.q.a]));
       if (w.item.q.e) c.appendChild(el("div", "explain", w.item.q.e));
       main.appendChild(c);
     });
@@ -546,18 +538,18 @@
     window.scrollTo(0, 0);
 
     var h = HALVES[half];
-    main.appendChild(el("div", "hero-tag", "Экзамен · " + h.title));
+    main.appendChild(el("div", "hero-tag", "Емтихан · " + h.title));
     var h1 = el("h1");
-    h1.appendChild(document.createTextNode("50 случайных вопросов"));
+    h1.appendChild(document.createTextNode("50 кездейсоқ сұрақ"));
     var sub = el("small");
-    sub.textContent = "Только модули " + h.sub + ". 40 минут, без подсказок.";
+    sub.textContent = "Тек " + h.sub + " модульдер. 40 минут, көмексіз.";
     h1.appendChild(sub);
     main.appendChild(h1);
 
     var card = el("div", "card exam-intro");
-    card.appendChild(el("p", null, "Вопросы берутся случайно из банка этой половины курса (" + ALL[half].length + " шт.). Ответы и пояснения — только после завершения."));
+    card.appendChild(el("p", null, "Сұрақтар осы жартының қорынан кездейсоқ алынады (" + ALL[half].length + " сұрақ). Жауаптар мен түсіндірмелер емтихан біткен соң ғана көрінеді."));
     var actions = el("div", "quiz-actions");
-    var start = el("button", "primary-btn", "Начать экзамен");
+    var start = el("button", "primary-btn", "Емтиханды бастау");
     start.type = "button";
     start.addEventListener("click", function () { startTest(main, examOptions(half)); });
     actions.appendChild(start);
@@ -605,7 +597,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     var sub = document.getElementById("brand-sub");
     var total = MODULES.reduce(function (s, m) { return s + m.questions.length; }, 0);
-    if (sub) sub.textContent = MODULES.length + " лекций · " + total + " вопросов";
+    if (sub) sub.textContent = MODULES.length + " дәріс · " + total + " сұрақ";
     buildNav();
     route();
   });
@@ -618,7 +610,7 @@
     if (idx < 0 || idx > 3) return;
     var main = document.getElementById("main");
     var t = state.test;
-    if (t.selected === null || t.selected !== idx) {
+    if (t.selected !== idx) {
       t.selected = idx;
       t.answers[t.i] = idx;
       renderTestQuestion(main);
