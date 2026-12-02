@@ -295,7 +295,7 @@
     main.appendChild(qHead);
 
     var testCard = el("div", "card test-cta");
-    testCard.appendChild(el("p", "q-text", "Вопросы на отдельном экране. Во время теста ответы не показываются — только результат в конце."));
+    testCard.appendChild(el("p", "q-text", "Вопросы на отдельном экране: отвечаешь — сразу видишь верно/неверно и пояснение."));
     var actions = el("div", "quiz-actions");
     var go = el("button", "primary-btn", "Пройти тест · " + mod.questions.length);
     go.type = "button";
@@ -358,6 +358,8 @@
     var item = t.items[t.i];
     var q = item.q;
     var total = t.items.length;
+    var answered = t.selected !== null;
+    var instant = t.kind === "module";
 
     var top = el("div", "exam-top");
     var back = el("button", "ghost-link", "← " + (t.kind === "exam" ? "Выйти" : "К теории"));
@@ -385,34 +387,55 @@
 
     var opts = el("div", "options");
     q.o.forEach(function (text, i) {
-      var b = el("button", "option" + (t.selected === i ? " picked" : ""));
+      var b = el("button", "option");
       b.type = "button";
       b.appendChild(el("span", "key", "ABCD"[i]));
       b.appendChild(el("span", null, text));
-      b.addEventListener("click", function () {
-        t.selected = i;
-        t.answers[t.i] = i;
-        renderTestQuestion(main);
-      });
+      if (answered) {
+        b.disabled = true;
+        if (instant) {
+          if (i === q.a) b.classList.add("correct");
+          if (t.selected === i && i !== q.a) b.classList.add("wrong");
+        } else if (t.selected === i) {
+          b.classList.add("picked");
+        }
+      } else {
+        b.addEventListener("click", function () {
+          t.selected = i;
+          t.answers[t.i] = i;
+          renderTestQuestion(main);
+        });
+      }
       opts.appendChild(b);
     });
     card.appendChild(opts);
 
-    var actions = el("div", "quiz-actions");
-    var next = el("button", "primary-btn", t.i === total - 1 ? "Завершить" : "Далее");
-    next.type = "button";
-    next.disabled = t.selected === null;
-    next.addEventListener("click", function () {
-      if (t.i === total - 1) { finishTest(main); }
-      else { t.i++; t.selected = null; renderTestQuestion(main); }
-    });
-    actions.appendChild(next);
-    card.appendChild(actions);
-    main.appendChild(card);
-
-    if (!t.selected) {
-      main.appendChild(el("div", "test-hint", "Выбери вариант и нажми «Далее». Правильные ответы появятся только после завершения."));
+    if (answered && instant) {
+      var ex = el("div", "explain");
+      ex.appendChild(el("b", null, t.selected === q.a ? "Верно. " : "Правильный ответ: " + "ABCD"[q.a] + ". "));
+      if (q.e) ex.appendChild(document.createTextNode(q.e));
+      card.appendChild(ex);
     }
+
+    if (answered) {
+      var actions = el("div", "quiz-actions");
+      var next = el("button", "primary-btn", t.i === total - 1 ? "Результат" : "Далее");
+      next.type = "button";
+      next.addEventListener("click", function () {
+        if (t.i === total - 1) { finishTest(main); }
+        else { t.i++; t.selected = null; renderTestQuestion(main); }
+      });
+      actions.appendChild(next);
+      card.appendChild(actions);
+    } else {
+      main.appendChild(card);
+      main.appendChild(el("div", "test-hint", instant
+        ? "Выбери вариант — сразу увидишь, верно ли, и пояснение."
+        : "Выбери вариант. Правильные ответы появятся только после завершения экзамена."));
+      return;
+    }
+
+    main.appendChild(card);
   }
 
   function finishTest(main) {
